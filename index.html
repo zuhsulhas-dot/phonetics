@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>汉语拼音学习工具 | 标准中文发音</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1e3c2c 0%, #2a4a35 100%);
+            font-family: 'Segoe UI', 'Poppins', 'Noto Sans CJK SC', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+        }
+
+        .tool-container {
+            max-width: 1300px;
+            width: 100%;
+            background: #fffef7;
+            border-radius: 2.5rem;
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #c23b22, #9b2e1a);
+            padding: 1.8rem 2rem;
+            color: white;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .header h1 span {
+            background: #ffecb3;
+            color: #9b2e1a;
+            font-size: 1.1rem;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            font-weight: 500;
+        }
+
+        .sub {
+            font-size: 0.95rem;
+            opacity: 0.92;
+            margin-top: 8px;
+            letter-spacing: 1px;
+        }
+
+        .dashboard {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.8rem;
+            padding: 2rem;
+        }
+
+        .chart-panel {
+            flex: 2;
+            min-width: 280px;
+            background: #ffffff;
+            border-radius: 1.8rem;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+            padding: 1.5rem;
+        }
+
+        .right-panel {
+            flex: 1.2;
+            min-width: 280px;
+            display: flex;
+            flex-direction: column;
+            gap: 1.8rem;
+        }
+
+        .tone-card, .practice-card {
+            background: white;
+            border-radius: 1.8rem;
+            padding: 1.5rem;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+        }
+
+        .section-title {
+            font-size: 1.35rem;
+            font-weight: 700;
+            border-left: 5px solid #c23b22;
+            padding-left: 0.9rem;
+            margin-bottom: 1.2rem;
+            color: #2c2b26;
+        }
+
+        .phon-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+            gap: 10px;
+            margin-bottom: 1.8rem;
+        }
+
+        .phon-btn {
+            background: #fef7ef;
+            border: 1.5px solid #f0e0ce;
+            border-radius: 50px;
+            padding: 10px 4px;
+            font-size: 1.15rem;
+            font-weight: 600;
+            font-family: 'Courier New', 'Noto Sans CJK SC', monospace;
+            color: #3e2c1e;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .phon-btn:hover {
+            background: #ffe6cf;
+            transform: scale(1.02);
+            border-color: #c23b22;
+        }
+
+        .phon-btn.active {
+            background: #c23b22;
+            border-color: #8b2a18;
+            color: white;
+            box-shadow: 0 4px 12px rgba(194, 59, 34, 0.35);
+        }
+
+        .category-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #b45a3a;
+            margin: 0.5rem 0 0.3rem 0.2rem;
+            letter-spacing: 1px;
+        }
+
+        .tone-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 1rem 0 1.2rem;
+        }
+
+        .tone {
+            flex: 1;
+            background: #f5ede2;
+            border: none;
+            border-radius: 60px;
+            padding: 12px 0;
+            font-size: 1.1rem;
+            font-weight: bold;
+            font-family: monospace;
+            cursor: pointer;
+            transition: 0.1s linear;
+            color: #3a2c1f;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .tone.active-tone {
+            background: #c23b22;
+            color: white;
+            transform: scale(0.97);
+            box-shadow: inset 0 1px 4px rgba(0,0,0,0.2);
+        }
+
+        .big-display {
+            background: linear-gradient(135deg, #faf3e8, #fff5ea);
+            border-radius: 1.8rem;
+            text-align: center;
+            padding: 1.5rem;
+            margin: 0.8rem 0;
+            border: 1px solid #ffe2c4;
+        }
+
+        .current-syllable {
+            font-size: 3.5rem;
+            font-weight: 800;
+            font-family: 'Noto Sans CJK SC', 'Segoe UI', monospace;
+            letter-spacing: 2px;
+            color: #c23b22;
+            text-shadow: 2px 2px 6px rgba(0,0,0,0.05);
+        }
+
+        .play-btn {
+            background: #2d6a4f;
+            border: none;
+            color: white;
+            padding: 12px 28px;
+            border-radius: 60px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.2s;
+            margin-top: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .play-btn:hover {
+            background: #1f543e;
+            transform: translateY(-2px);
+        }
+
+        .random-btn {
+            background: #d68b45;
+            margin-left: 12px;
+        }
+
+        .random-btn:hover {
+            background: #bc6f2c;
+        }
+
+        .feedback {
+            font-size: 0.85rem;
+            margin-top: 14px;
+            color: #6b4c38;
+            background: #fff0e0;
+            padding: 8px 12px;
+            border-radius: 50px;
+            display: inline-block;
+        }
+
+        hr {
+            margin: 1rem 0;
+            border-color: #eeddc8;
+        }
+
+        .quick-practice {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin: 1rem 0;
+        }
+
+        .quick-btn {
+            background: #e8dfd1;
+            border: none;
+            border-radius: 40px;
+            padding: 8px 16px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #4a3522;
+            font-family: 'Noto Sans CJK SC', monospace;
+        }
+
+        .quick-btn:hover {
+            background: #d4c5b2;
+            transform: scale(1.02);
+        }
+
+        .note {
+            font-size: 0.7rem;
+            color: #b67b4b;
+            text-align: center;
+            margin-top: 12px;
+        }
+
+        .voice-badge {
+            background: #eef2e6;
+            border-radius: 30px;
+            padding: 6px 12px;
+            font-size: 0.7rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #2d6a4f;
+        }
+
+        footer {
+            background: #f8efE2;
+            text-align: center;
+            padding: 1rem;
+            font-size: 0.75rem;
+            color: #7c5d42;
+            border-top: 1px solid #eeddcc;
+        }
+
+        @media (max-width: 780px) {
+            .dashboard { padding: 1rem; }
+            .current-syllable { font-size: 2.5rem; }
+        }
+        button {
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="tool-container">
+    <div class="header">
+        <h1>📖 汉语拼音·声韵调学习器 <span>标准中文发音</span></h1>
+        <div class="sub">🇨🇳 真人语音合成 · 纯正普通话 · 声母韵母声调一体化训练</div>
+    </div>
+
+    <div class="dashboard">
+        <!-- 左侧：声母 + 韵母表 -->
+        <div class="chart-panel">
+            <div class="section-title">🎙️ 声母 Initials (21)</div>
+            <div class="phon-grid" id="initialsGrid"></div>
+            
+            <div class="section-title" style="margin-top: 0.5rem;">🎵 韵母 Finals (核心)</div>
+            <div class="phon-grid" id="finalsGrid"></div>
+            <div class="note">💡 单击任意声母/韵母 → 自动组合，再选声调，点击发音按钮听标准中文</div>
+        </div>
+
+        <!-- 右侧：声调训练 + 快速听辨 -->
+        <div class="right-panel">
+            <div class="tone-card">
+                <div class="section-title">🎼 四声 + 轻声训练</div>
+                <div class="tone-buttons" id="toneGroup"></div>
+                <div class="big-display">
+                    <div class="current-syllable" id="currentSyllableDisplay">mā</div>
+                    <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+                        <button class="play-btn" id="playAudioBtn">🔊 中文发音</button>
+                        <button class="play-btn random-btn" id="randomSyllableBtn">🎲 随机组合</button>
+                    </div>
+                    <div class="feedback" id="feedbackMsg">✨ 点击任意拼音组件 → 调节声调 → 听纯正普通话</div>
+                </div>
+                <div style="font-size: 0.8rem; background:#f9efe3; border-radius: 28px; padding: 10px; text-align:center;">
+                    🗣️ 一声 ā · 二声 á · 三声 ǎ · 四声 à · 轻声 a
+                </div>
+            </div>
+
+            <div class="practice-card">
+                <div class="section-title">📢 常用词语听辨</div>
+                <div id="quickPracticeContainer" class="quick-practice"></div>
+                <div style="margin-top: 8px;">
+                    <button id="repeatCurrentBtn" class="play-btn" style="background:#7f5539; width:100%;">🔁 重复朗读当前拼音</button>
+                </div>
+                <hr>
+                <div style="display: flex; justify-content: center;">
+                    <div class="voice-badge">🎤 中文 (zh-CN) · 标准普通话引擎</div>
+                </div>
+                <div class="note" style="margin-top: 12px;">✅ 使用系统中文语音 (Windows/Mac/Android/iOS) 提供纯正汉语发音</div>
+            </div>
+        </div>
+    </div>
+    <footer>
+        🀆 汉语拼音学习工具 | 每个拼音均以中文语音朗读，帮助掌握标准发音
+    </footer>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // 拼音数据 - 完整声母（含零声母标识）+ 韵母
+    // 零声母用 "∅" 表示，便于单独练习韵母发音 (如 "a", "o", "e")
+    // --------------------------------------------------------------
+    const INITIALS_WITH_ZERO = ['∅', 'b', 'p', 'm', 'f', 'd', 't', 'n', 'l',
+        'g', 'k', 'h', 'j', 'q', 'x', 'zh', 'ch',
+        'sh', 'r', 'z', 'c', 's', 'y', 'w'];
+    
+    // 常用韵母 (包含单韵母、复韵母、鼻韵母)
+    const FINALS_LIST = [
+        'a', 'o', 'e', 'i', 'u', 'ü', 'ai', 'ei', 'ui', 'ao', 'ou',
+        'iu', 'ie', 'üe', 'er', 'an', 'en', 'in', 'un', 'ün', 'ang',
+        'eng', 'ing', 'ong', 'iang', 'iong', 'uang', 'uan', 'üan'
+    ];
+    
+    // ---------- 声调标记函数 (严格依照汉语拼音标调规则) ----------
+    function addToneToPinyin(basePinyin, toneNum) {
+        // toneNum: 1,2,3,4,5(轻声) 5返回原形无调号
+        if (toneNum === 5) return basePinyin;
+        
+        // 查找需要标音的元音顺序: a, o, e, i, u, ü (a>o>e>i>u>ü)
+        const vowelPriority = ['a', 'o', 'e', 'i', 'u', 'ü'];
+        let targetVowel = '';
+        let vowelIndex = -1;
+        
+        for (let v of vowelPriority) {
+            if (basePinyin.includes(v)) {
+                targetVowel = v;
+                break;
+            }
+        }
+        
+        if (!targetVowel) return basePinyin; // fallback
+        
+        const toneMarks = {
+            'a': ['ā', 'á', 'ǎ', 'à'],
+            'o': ['ō', 'ó', 'ǒ', 'ò'],
+            'e': ['ē', 'é', 'ě', 'è'],
+            'i': ['ī', 'í', 'ǐ', 'ì'],
+            'u': ['ū', 'ú', 'ǔ', 'ù'],
+            'ü': ['ǖ', 'ǘ', 'ǚ', 'ǜ']
+        };
+        
+        const marksArray = toneMarks[targetVowel];
+        if (!marksArray) return basePinyin;
+        const accented = marksArray[toneNum - 1];
+        // 替换首次出现的那个元音
+        return basePinyin.replace(targetVowel, accented);
+    }
+    
+    // 组合拼音: 声母 + 韵母，处理 j q x y 与 ü 相拼去两点规则
+    function combinePinyin(initial, finalRaw, tone) {
+        let final = finalRaw;
+        // 特殊规则: j, q, x, y 与 ü 或 üe/üan 等相拼时，ü 写作 u
+        if (['j', 'q', 'x', 'y'].includes(initial) && final.startsWith('ü')) {
+            final = final.replace('ü', 'u');
+        }
+        // 零声母处理
+        let rawPinyin = '';
+        if (initial === '∅') {
+            rawPinyin = final;
+        } else {
+            rawPinyin = initial + final;
+        }
+        // 处理特殊单韵母 i/u/ü 标调 (确保正确)
+        if (rawPinyin === 'i') rawPinyin = 'i';
+        if (rawPinyin === 'u') rawPinyin = 'u';
+        if (rawPinyin === 'ü') rawPinyin = 'ü';
+        
+        // 加上声调符号
+        const toned = addToneToPinyin(rawPinyin, tone);
+        return toned;
+    }
+    
+    // ---------- 全局状态 ----------
+    let currentInitial = 'm';       // 默认声母 m
+    let currentFinal = 'a';         // 默认韵母 a
+    let currentTone = 1;            // 1-5
+    let currentFullPinyin = 'mā';
+    
+    // DOM 元素
+    const initialsGrid = document.getElementById('initialsGrid');
+    const finalsGrid = document.getElementById('finalsGrid');
+    const toneGroup = document.getElementById('toneGroup');
+    const currentDisplay = document.getElementById('currentSyllableDisplay');
+    const playBtn = document.getElementById('playAudioBtn');
+    const randomBtn = document.getElementById('randomSyllableBtn');
+    const feedbackMsg = document.getElementById('feedbackMsg');
+    const repeatCurrentBtn = document.getElementById('repeatCurrentBtn');
+    const quickContainer = document.getElementById('quickPracticeContainer');
+    
+    // ---------- 核心: 中文语音朗读 (确保 lang='zh-CN') ----------
+    function speakChinese(text) {
+        if (!window.speechSynthesis) {
+            feedbackMsg.innerHTML = "❌ 您的浏览器不支持语音合成，请使用 Chrome/Edge/Safari 获得中文发音。";
+            return;
+        }
+        // 立即取消任何正在进行的发音，避免重叠
+        window.speechSynthesis.cancel();
+        
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'zh-CN';      // 关键: 中文普通话
+        utterance.rate = 0.85;          // 语速稍慢，清晰
+        utterance.pitch = 1.0;
+        
+        // 可选: 优先选择中文语音 (某些浏览器自动选择最佳)
+        // 确保发音人声为中文
+        utterance.onstart = () => {
+            feedbackMsg.innerHTML = `🔊 正在朗读中文: “${text}” · 请跟读`;
+        };
+        utterance.onend = () => {
+            feedbackMsg.innerHTML = `✅ 发音完成: ${text} · 继续练习 🎧`;
+        };
+        utterance.onerror = (err) => {
+            console.warn(err);
+            feedbackMsg.innerHTML = `⚠️ 语音出错，请检查网络或重试。仍可使用中文引擎。`;
+        };
+        
+        window.speechSynthesis.speak(utterance);
+    }
+    
+    // 更新当前拼音显示 (根据全局变量)
+    function updateDisplayedSyllable() {
+        let combined = combinePinyin(currentInitial, currentFinal, currentTone);
+        currentFullPinyin = combined;
+        currentDisplay.textContent = currentFullPinyin;
+        // 如果轻声，直接显示无调拼音
+        if (currentTone === 5) {
+            let raw = (currentInitial === '∅' ? '' : currentInitial) + currentFinal;
+            if (['j','q','x','y'].includes(currentInitial) && currentFinal.startsWith('ü')) {
+                raw = (currentInitial === '∅' ? '' : currentInitial) + currentFinal.replace('ü', 'u');
+            } else if (currentInitial === '∅') raw = currentFinal;
+            currentDisplay.textContent = raw;
+            currentFullPinyin = raw;
+        }
+    }
+    
+    // 朗读当前拼音 (纯中文发音)
+    function speakCurrentSyllable() {
+        if (!currentFullPinyin || currentFullPinyin === '') return;
+        speakChinese(currentFullPinyin);
+    }
+    
+    // 刷新所有UI的高亮状态
+    function refreshHighlights() {
+        // 声母高亮
+        document.querySelectorAll('#initialsGrid .phon-btn').forEach(btn => {
+            if (btn.dataset.value === currentInitial) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+        // 韵母高亮
+        document.querySelectorAll('#finalsGrid .phon-btn').forEach(btn => {
+            if (btn.dataset.value === currentFinal) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+        // 声调高亮
+        document.querySelectorAll('.tone').forEach(btn => {
+            const toneVal = parseInt(btn.dataset.tone);
+            if (toneVal === currentTone) {
+                btn.classList.add('active-tone');
+            } else {
+                btn.classList.remove('active-tone');
+            }
+        });
+        updateDisplayedSyllable();
+    }
+    
+    // 改变当前组合后刷新
+    function setInitial(init) {
+        currentInitial = init;
+        refreshHighlights();
+        feedbackMsg.innerHTML = `🔤 当前声母: ${init === '∅' ? '零声母(韵母独立)' : init} + 韵母 ${currentFinal} · 可调声调`;
+    }
+    
+    function setFinal(finalVal) {
+        currentFinal = finalVal;
+        refreshHighlights();
+        feedbackMsg.innerHTML = `🎵 当前韵母: ${finalVal} · 组合: ${currentInitial === '∅' ? '' : currentInitial}${finalVal}`;
+    }
+    
+    function setTone(toneNum) {
+        currentTone = toneNum;
+        refreshHighlights();
+        const toneName = toneNum === 5 ? '轻声' : toneNum + '声';
+        feedbackMsg.innerHTML = `🎼 声调已切换为 ${toneName} · 点击「中文发音」按钮听取标准读音`;
+    }
+    
+    // 随机生成有效拼音
+    function randomSyllable() {
+        // 从数组中随机取
+        const randInit = INITIALS_WITH_ZERO[Math.floor(Math.random() * INITIALS_WITH_ZERO.length)];
+        const randFinal = FINALS_LIST[Math.floor(Math.random() * FINALS_LIST.length)];
+        const randTone = Math.floor(Math.random() * 5) + 1; // 1-5
+        
+        currentInitial = randInit;
+        currentFinal = randFinal;
+        currentTone = randTone;
+        refreshHighlights();
+        feedbackMsg.innerHTML = `🎲 随机组合: ${currentFullPinyin} · 点击发音学习纯正中文`;
+        // 可选自动朗读? 为了体验更好，不自动，让用户主动点击
+    }
+    
+    // ---------- 构建声母网格 ----------
+    function buildInitialsGrid() {
+        initialsGrid.innerHTML = '';
+        INITIALS_WITH_ZERO.forEach(init => {
+            const btn = document.createElement('button');
+            btn.className = 'phon-btn';
+            // 显示处理: 零声母显示为 "Ø (韵母)"
+            if (init === '∅') {
+                btn.textContent = 'Ø 零声母';
+                btn.title = '独立韵母发音 (如 a, o, e)';
+            } else {
+                btn.textContent = init;
+            }
+            btn.dataset.value = init;
+            btn.dataset.type = 'initial';
+            btn.addEventListener('click', () => setInitial(init));
+            initialsGrid.appendChild(btn);
+        });
+    }
+    
+    // 构建韵母网格
+    function buildFinalsGrid() {
+        finalsGrid.innerHTML = '';
+        FINALS_LIST.forEach(finalItem => {
+            const btn = document.createElement('button');
+            btn.className = 'phon-btn';
+            btn.textContent = finalItem;
+            btn.dataset.value = finalItem;
+            btn.dataset.type = 'final';
+            btn.addEventListener('click', () => setFinal(finalItem));
+            finalsGrid.appendChild(btn);
+        });
+    }
+    
+    // 构建声调按钮 (1-5)
+    function buildToneButtons() {
+        toneGroup.innerHTML = '';
+        const toneInfo = [
+            { num: 1, label: '第一声 · ā' },
+            { num: 2, label: '第二声 · á' },
+            { num: 3, label: '第三声 · ǎ' },
+            { num: 4, label: '第四声 · à' },
+            { num: 5, label: '轻声 · a' }
+        ];
+        toneInfo.forEach(t => {
+            const btn = document.createElement('button');
+            btn.className = 'tone';
+            btn.textContent = t.label;
+            btn.dataset.tone = t.num;
+            btn.addEventListener('click', () => setTone(t.num));
+            toneGroup.appendChild(btn);
+        });
+    }
+    
+    // 快速听辨词语 (全部中文词语，用标准中文朗读)
+    function buildQuickPractice() {
+        const commonPhrases = [
+            { display: '妈妈 māma', pinyin: 'māma' },
+            { display: '爸爸 bàba', pinyin: 'bàba' },
+            { display: '你好 nǐ hǎo', pinyin: 'nǐ hǎo' },
+            { display: '谢谢 xièxie', pinyin: 'xièxie' },
+            { display: '中国 Zhōngguó', pinyin: 'Zhōngguó' },
+            { display: '汉语 Hànyǔ', pinyin: 'Hànyǔ' },
+            { display: '老师 lǎoshī', pinyin: 'lǎoshī' },
+            { display: '朋友 péngyou', pinyin: 'péngyou' },
+            { display: '学习 xuéxí', pinyin: 'xuéxí' },
+            { display: '拼音 pīnyīn', pinyin: 'pīnyīn' }
+        ];
+        quickContainer.innerHTML = '';
+        commonPhrases.forEach(item => {
+            const btn = document.createElement('button');
+            btn.className = 'quick-btn';
+            btn.textContent = item.display;
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                // 朗读中文词语 (完整带拼音字符串，中文语音引擎会读汉字效果更好，但拼音字符串也可)
+                // 为了让发音更自然，直接朗读汉字形式的显示文本 (例如 "妈妈")
+                const chineseText = item.display.split(' ')[0]; // 取"妈妈"部分
+                speakChinese(chineseText);
+                feedbackMsg.innerHTML = `📖 听辨练习: ${chineseText} → 标准中文发音`;
+            });
+            quickContainer.appendChild(btn);
+        });
+    }
+    
+    // 额外加个初始化高亮
+    function initDefaultSelection() {
+        // 确保默认选中声母 'm', 韵母 'a', 一声
+        currentInitial = 'm';
+        currentFinal = 'a';
+        currentTone = 1;
+        refreshHighlights();
+    }
+    
+    // 所有事件绑定
+    function bindEvents() {
+        playBtn.addEventListener('click', speakCurrentSyllable);
+        randomBtn.addEventListener('click', randomSyllable);
+        repeatCurrentBtn.addEventListener('click', speakCurrentSyllable);
+    }
+    
+    // ---------- 确保中文语音可用，并提示用户 ----------
+    function checkSpeechSupport() {
+        if (!window.speechSynthesis) {
+            feedbackMsg.innerHTML = "⚠️ 浏览器不支持Web Speech API，请升级到新版Chrome/Edge/Safari获得中文发音。";
+        } else {
+            // 测试: 静默唤醒语音权限 (某些浏览器需要用户首次交互，但点击按钮即可)
+            console.log("中文语音引擎已就绪，点击任何发音按钮将听到标准普通话。");
+        }
+    }
+    
+    // 初始化全部
+    function init() {
+        buildInitialsGrid();
+        buildFinalsGrid();
+        buildToneButtons();
+        buildQuickPractice();
+        bindEvents();
+        initDefaultSelection();
+        checkSpeechSupport();
+        // 额外增加友好的启动提示
+        feedbackMsg.innerHTML = "🎧 欢迎！选择声母、韵母和声调，点击「中文发音」听取标准普通话。";
+    }
+    
+    init();
+</script>
+</body>
+</html>
